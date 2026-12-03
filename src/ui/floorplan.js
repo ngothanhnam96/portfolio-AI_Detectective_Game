@@ -6,6 +6,7 @@
  */
 
 import { PLAN_H, PLAN_W, hasPlan, percent, spotPoint } from "../core/floorplan.js";
+import { icon } from "./icons.js";
 
 const esc = (value) =>
   String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
@@ -56,8 +57,8 @@ export function floorplan(data, inv, selected, { recent = null } = {}) {
 
   return `
     <figure class="floorplan" aria-hidden="true">
-      <p class="plan-here">📍 Đang xem: <strong>${esc(here?.name ?? "")}</strong></p>
+      <p class="plan-here">${icon("pin", 14)} Đang xem: <strong>${esc(here?.name ?? "")}</strong></p>
       <div class="plan" style="aspect-ratio:${PLAN_W} / ${PLAN_H}">${rooms.join("")}${labels.join("")}${markers.join("")}</div>
-      <figcaption>🗺️ Sơ đồ hiện trường · số trên sơ đồ là các điểm cần xem xét</figcaption>
+      <figcaption>Sơ đồ hiện trường · số trên sơ đồ là các điểm cần xem xét</figcaption>
     </figure>`;
 }

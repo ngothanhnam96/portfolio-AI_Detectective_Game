@@ -189,7 +189,7 @@ export function stopSpeech() {
 
 /**
  * Speak parts of text (strings or arrays of strings), replacing anything being read.
- * `force` reads even when auto-reading is off (the 🔊 buttons).
+ * `force` reads even when auto-reading is off (the listen buttons).
  */
 export function speak(parts, { force = false } = {}) {
   const s = synth();

@@ -84,3 +84,16 @@ The tests validate it and prove it fair automatically.
 Optional, anonymous play counts via [GoatCounter](https://www.goatcounter.com): no cookies and no
 personal data. It is off until you set `GOATCOUNTER_CODE` in `src/ui/analytics.js`. Events are
 sent when a game starts and when it ends; see the `track(...)` calls in `src/main.js`.
+
+
+## Visual finish
+
+The game has a noir desk look, in CSS only. The case files lie on a dark walnut desk under lamplight:
+
+- **Title:** solid brass lettering with a magnifier line icon. Interface icons are one line set (`src/ui/icons.js`).
+- **Cases:** manila folders with a tab, a crooked red "MẬT" stamp and a slight tilt. A folder lifts slightly when picked; locked files are greyed out with a lock.
+- **Briefing:** a typed page with a paper clip and a coffee ring.
+- **Buttons:** stamp-red buttons and leather-and-brass desk buttons.
+- **Investigation:** the case header becomes a paper strip pinned to the desk.
+
+Paper stays paper, so all reading text keeps its contrast.

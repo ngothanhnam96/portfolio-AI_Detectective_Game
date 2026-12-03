@@ -11,6 +11,7 @@ import {
   refreshVoices, repeatSpeech, setSpeech, setSpeechRate, setupTips, setVoice, speak, speechRate, speechSupported,
   speechVoices, stopSpeech, voiceLabel, voiceNote,
 } from "./ui/speech.js";
+import { icon } from "./ui/icons.js";
 import { load, save } from "./ui/storage.js";
 import { initAnalytics, track } from "./ui/analytics.js";
 
@@ -71,7 +72,7 @@ let picking = [];
 let draft = {};
 let showMap = load("show-map", true);
 let recentSpot = null; // the point examined last: its marker pulses on the map
-let dossierSpeech = []; // what the 🔊 button reads on the briefing and ending screens
+let dossierSpeech = []; // what the listen button reads on the briefing and ending screens
 
 setMuted(load("muted", false));
 setMusic(load("music", true));
@@ -102,7 +103,7 @@ function renderHome() {
     const saved = load(`case:${c.id}`, null);
     const rank = rankOf(c.id);
     let status = "";
-    if (!open) status = `<span class="status locked">🔒 Phá vụ trước để mở</span>`;
+    if (!open) status = `<span class="status locked">${icon("lock", 14)} Phá vụ trước để mở</span>`;
     else if (saved?.inv?.status === "investigating") status = `<span class="status going">Đang điều tra · ${Math.round((saved.inv.found.length / c.clues.length) * 100)}%</span>`;
     else if (rank) status = `<span class="status done">Đã phá · Hạng ${rank}</span>`;
     else status = `<span class="status new">Hồ sơ mới</span>`;
@@ -135,7 +136,7 @@ function openBriefing(id) {
     ${resumable ? `<button class="button" type="button" data-action="start" data-id="${id}" data-resume="1">Tiếp tục điều tra</button>` : ""}
     <button class="button${resumable ? " secondary" : ""}" type="button" data-action="start" data-id="${id}">${resumable ? "Điều tra lại từ đầu" : "Bắt đầu điều tra"}</button>
     ${listenButton()}
-    <button class="button ghost" type="button" data-action="home">← Sổ hồ sơ</button>`;
+    <button class="button ghost" type="button" data-action="home">${icon("back", 16)} Sổ hồ sơ</button>`;
   sfx.page();
   show(ui.briefing);
   ui.briefButtons.querySelector("button").focus();
@@ -144,14 +145,14 @@ function openBriefing(id) {
 }
 
 /** A "listen" button for a block of text (hidden when the browser cannot speak). */
-function listenButton(what = "brief", extra = "", label = "🔊 Nghe đọc") {
+function listenButton(what = "brief", extra = "", label = `${icon("volume", 16)} Nghe đọc`) {
   if (!speechSupported()) return "";
   return `<button class="button ghost listen" type="button" data-action="say" data-id="${what}" ${extra}>${label}</button>`;
 }
 
 function listenIcon(what, extra = "", name = "Nghe đọc") {
   if (!speechSupported()) return "";
-  return `<button class="icon-btn small listen" type="button" data-action="say" data-id="${what}" ${extra} title="${name}" aria-label="${name}">🔊</button>`;
+  return `<button class="icon-btn small listen" type="button" data-action="say" data-id="${what}" ${extra} title="${name}" aria-label="${name}">${icon("volume", 16)}</button>`;
 }
 
 function startCase(id, resume) {
@@ -255,7 +256,7 @@ function renderScenes() {
           <span class="banner-icon" aria-hidden="true">${location.icon}</span><h2>${esc(location.name)}</h2>
           <div class="banner-tools">
             ${listenIcon("scene", "", "Nghe mô tả địa điểm")}
-            ${canMap ? `<button type="button" class="chip map-toggle" data-action="toggle-map" aria-pressed="${showMap}">🗺️ Sơ đồ</button>` : ""}
+            ${canMap ? `<button type="button" class="chip map-toggle" data-action="toggle-map" aria-pressed="${showMap}">${icon("map", 16)} Sơ đồ</button>` : ""}
           </div>
         </div>
         <div class="scene${plan ? " with-map" : ""}">
@@ -264,7 +265,7 @@ function renderScenes() {
             <h3 class="section-label">Điểm cần xem xét</h3>
             <div class="spots">
               ${spots.map((s, i) => `<button type="button" class="spot${s.examined ? " examined" : ""}" data-action="examine" data-id="${s.id}" data-spot="${s.id}">
-                <span class="spot-no" aria-hidden="true">${i + 1}</span><span aria-hidden="true">${s.examined ? "✓" : "🔍"}</span> ${esc(s.name)}<span class="sr-only">${s.examined ? " (đã xem)" : ""}</span></button>`).join("")}
+                <span class="spot-no" aria-hidden="true">${i + 1}</span><span aria-hidden="true">${icon(s.examined ? "check" : "search", 16)}</span> ${esc(s.name)}<span class="sr-only">${s.examined ? " (đã xem)" : ""}</span></button>`).join("")}
             </div>
             ${resultBox("scenes")}
           </div>
@@ -299,7 +300,7 @@ function renderPeople() {
             ${listenIcon("statement", `data-statement="${st.id}"`, "Nghe lời khai")}
             <blockquote>“${esc(st.text)}”</blockquote>
             ${st.resolved
-              ? `<p class="reply"><span class="tag">⚡ Mâu thuẫn</span> ${esc(st.contradiction.reply)}</p>`
+              ? `<p class="reply"><span class="tag">Mâu thuẫn</span> ${esc(st.contradiction.reply)}</p>`
               : `<button type="button" class="button small outline" data-action="confront" data-id="${st.id}">Đối chất</button>`}
           </li>`).join("")}
       </ol>
@@ -328,7 +329,7 @@ function renderNotebook() {
   return `
     <section class="notebook">
       <div class="deduce-bar" role="region" aria-label="Ghép suy luận">
-        <p>🧠 <strong>Suy luận:</strong> chọn <strong>hai</strong> manh mối có liên quan rồi bấm Ghép. <span class="muted">(${picking.length}/2 đã chọn)</span></p>
+        <p><strong>Suy luận:</strong> chọn <strong>hai</strong> manh mối có liên quan rồi bấm Ghép. <span class="muted">(${picking.length}/2 đã chọn)</span></p>
         <div class="buttons">
           <button type="button" class="button small" data-action="deduce" ${picking.length === 2 ? "" : "disabled"}>Ghép suy luận</button>
           ${picking.length ? `<button type="button" class="button small ghost" data-action="unpick">Bỏ chọn</button>` : ""}
@@ -336,7 +337,7 @@ function renderNotebook() {
       </div>
       <div class="filters" role="group" aria-label="Lọc manh mối">${filters.join("")}</div>
       <ul class="clue-grid">${cards}</ul>
-      <details class="log"><summary>📜 Nhật ký điều tra (${inv.log.length})</summary><ol>${log}</ol></details>
+      <details class="log"><summary>Nhật ký điều tra (${inv.log.length})</summary><ol>${log}</ol></details>
     </section>`;
 }
 
@@ -357,7 +358,7 @@ function renderAccuse() {
       <fieldset><legend>4 · Chứng cứ quyết định?</legend><div class="options evidence">
         ${evidence.map((c) => radio("evidence", c.id, `${c.icon} ${esc(c.name)}`)).join("")}
       </div></fieldset>
-      <button type="submit" class="button danger big" ${["culprit", "method", "motive", "evidence"].every((k) => draft[k]) ? "" : "disabled"}>⚖️ Buộc tội!</button>
+      <button type="submit" class="button danger big" ${["culprit", "method", "motive", "evidence"].every((k) => draft[k]) ? "" : "disabled"}>${icon("scale")} Buộc tội</button>
     </form>`;
 }
 
@@ -440,7 +441,7 @@ function toggleSpeech() {
   if (!hasVietnameseVoice()) {
     toast("Máy chưa có giọng đọc tiếng Việt, trình duyệt sẽ dùng giọng mặc định.", {
       say: false,
-      action: { label: "🎙️ Cách cài giọng", run: voiceDialog },
+      action: { label: "Cách cài giọng", run: voiceDialog },
     });
   }
   speak(["Đã bật đọc to", "Bấm phím R để nghe lại, phím Esc để dừng"]);
@@ -480,11 +481,11 @@ function renderVoiceDialog() {
   // Re-rendering (after a choice, or when voices arrive) must not throw keyboard focus away.
   const focused = ui.dialog.open && ui.dialog.contains(document.activeElement) ? document.activeElement : null;
   ui.dialog.innerHTML = `
-    <h2 id="dialog-title">🎙️ Giọng đọc</h2>
+    <h2 id="dialog-title">Giọng đọc</h2>
     ${body}
     <div class="buttons">
-      ${voices.length ? `<button type="button" class="button ghost" data-action="voice-test">🔊 Nghe thử</button>` : ""}
-      <button type="button" class="button ghost" data-action="voice-refresh">🔄 Kiểm tra lại</button>
+      ${voices.length ? `<button type="button" class="button ghost" data-action="voice-test">${icon("volume", 16)} Nghe thử</button>` : ""}
+      <button type="button" class="button ghost" data-action="voice-refresh">${icon("refresh", 16)} Kiểm tra lại</button>
       <button type="button" class="button" data-action="close">Xong</button>
     </div>`;
   if (!ui.dialog.open) ui.dialog.showModal();
@@ -512,7 +513,7 @@ function announce(gained) {
   sfx.clue();
   const names = gained.map((clue) => `${clue.icon} ${clue.name}`).join(", ");
   // Not read aloud: the result that triggered it already says what was written down.
-  toast(gained.length === 1 ? `📌 Manh mối mới: ${names}` : `📌 ${gained.length} manh mối mới: ${names}`, { say: false });
+  toast(gained.length === 1 ? `Manh mối mới: ${names}` : `${gained.length} manh mối mới: ${names}`, { say: false });
 }
 
 function afterAction() {
@@ -567,7 +568,7 @@ function present(statementId, clueId) {
   if (result.correct) {
     if (!result.already) {
       sfx.contradiction();
-      flash("MÂU THUẪN!");
+      flash("Mâu thuẫn");
     }
     lastResult = { where: "people", title: `${suspect.name} lúng túng…`, text: result.text, gained: result.gained, tone: "good" };
     announce(result.gained);
@@ -588,7 +589,7 @@ function deduce() {
   picking = [];
   if (result.correct && !result.already) {
     sfx.deduce();
-    flash("SUY LUẬN!");
+    flash("Suy luận");
     openDialog(`
       <p class="stamp">Suy luận mới</p>
       <h2 id="dialog-title">${result.gained.map((c) => `${c.icon} ${esc(c.name)}`).join(", ")}</h2>
@@ -598,7 +599,7 @@ function deduce() {
     toast("Bạn đã rút ra suy luận này rồi.");
   } else {
     sfx.wrong();
-    toast("🤔 Hai manh mối này chưa nói lên điều gì. (tính là một lần đoán sai)");
+    toast("Hai manh mối này chưa nói lên điều gì (tính là một lần đoán sai)");
   }
   afterAction();
 }
@@ -647,12 +648,12 @@ function hint() {
     text = `Hãy thử ghép “${inv.clue(step.from[0]).name}” với một manh mối khác trong sổ tay.`;
     go = `data-tab="notebook" data-pick="${step.from[0]}"`;
   } else if (step.type === "accuse") {
-    text = "Bạn đã có đủ chứng cứ. Đã đến lúc buộc tội!";
+    text = "Bạn đã có đủ chứng cứ. Đã đến lúc buộc tội.";
     go = `data-tab="accuse"`;
   }
   openDialog(`
     <p class="stamp">Trợ lý</p>
-    <h2 id="dialog-title">💡 Gợi ý</h2>
+    <h2 id="dialog-title">Gợi ý</h2>
     <p>${esc(text)}</p>
     <p class="muted">Mỗi gợi ý trừ ${SCORE_COST.hint} điểm xếp hạng. Đã dùng: ${inv.hints}.</p>
     <div class="buttons">${go ? `<button type="button" class="button" data-action="go" ${go}>Đi tới</button>` : ""}<button type="button" class="button ghost" data-action="close">Đóng</button></div>`);
@@ -694,7 +695,7 @@ function showSolved() {
       <div><dt>Gợi ý</dt><dd>${inv.hints}</dd></div>
     </dl>`;
   ui.briefButtons.innerHTML = `
-    ${next ? `<button class="button" type="button" data-action="open-case" data-id="${next.id}">Hồ sơ tiếp theo →</button>` : ""}
+    ${next ? `<button class="button" type="button" data-action="open-case" data-id="${next.id}">Hồ sơ tiếp theo ${icon("next", 16)}</button>` : ""}
     <button class="button ${next ? "secondary" : ""}" type="button" data-action="home">Về sổ hồ sơ</button>
     ${listenButton()}`;
   dossierSpeech = ["Vụ án đã khép lại", data.title, `Xếp hạng ${inv.rank}`, ...data.epilogue, `Điểm ${inv.score}`, `Uy tín còn lại ${inv.credibility} trên ${MAX_CREDIBILITY}`];
@@ -776,11 +777,11 @@ function shakeCredibility() {
 }
 
 function updateSoundButtons() {
-  const sound = isMuted() ? "🔇" : "🔊";
-  ui.soundButton.textContent = sound;
+  const sound = icon(isMuted() ? "mute" : "volume");
+  ui.soundButton.innerHTML = sound;
   ui.soundButton.setAttribute("aria-pressed", String(!isMuted()));
-  ui.homeSound.textContent = `${sound} Âm thanh: ${isMuted() ? "tắt" : "bật"}`;
-  ui.homeMusic.textContent = `🎵 Nhạc nền: ${isMusicOn() ? "bật" : "tắt"}`;
+  ui.homeSound.innerHTML = `${sound} Âm thanh: ${isMuted() ? "tắt" : "bật"}`;
+  ui.homeMusic.innerHTML = `${icon("music")} Nhạc nền: ${isMusicOn() ? "bật" : "tắt"}`;
   ui.homeSound.setAttribute("aria-pressed", String(!isMuted()));
   ui.homeMusic.setAttribute("aria-pressed", String(isMusicOn()));
 
@@ -791,12 +792,12 @@ function updateSoundButtons() {
   ui.speechButton.classList.toggle("on", on);
   ui.speechButton.title = `Đọc to: ${on ? "bật" : "tắt"} (V)`;
   ui.homeSpeech.disabled = !can;
-  ui.homeSpeech.textContent = can ? `🗣️ Đọc to: ${on ? "bật" : "tắt"}` : "🗣️ Đọc to: trình duyệt không hỗ trợ";
+  ui.homeSpeech.innerHTML = `${icon("speech")} ${can ? `Đọc to: ${on ? "bật" : "tắt"}` : "Đọc to: trình duyệt không hỗ trợ"}`;
   ui.homeSpeech.setAttribute("aria-pressed", String(on));
   ui.homeRate.hidden = !can;
-  ui.homeRate.textContent = `⏩ Tốc độ đọc: ${String(speechRate()).replace(".", ",")}×`;
+  ui.homeRate.innerHTML = `${icon("gauge")} Tốc độ đọc: ${String(speechRate()).replace(".", ",")}×`;
   ui.homeVoice.hidden = !can;
-  ui.homeVoice.textContent = hasVietnameseVoice() ? `🎙️ Giọng đọc: ${voiceLabel(currentVoice())}` : "🎙️ Giọng đọc: chưa có tiếng Việt";
+  ui.homeVoice.innerHTML = `${icon("mic")} ${hasVietnameseVoice() ? `Giọng đọc: ${esc(voiceLabel(currentVoice()))}` : "Giọng đọc: chưa có tiếng Việt"}`;
   ui.homeVoice.classList.toggle("warn", can && !hasVietnameseVoice());
 }
 
@@ -824,18 +825,18 @@ function howTo() {
   openDialog(`
     <h2 id="dialog-title">Cách chơi</h2>
     <ol class="howto">
-      <li><strong>🔎 Hiện trường:</strong> chọn địa điểm, bấm vào các điểm đáng ngờ để tìm vật chứng.</li>
-      <li><strong>🗣️ Nhân chứng:</strong> nghe lời khai. Khi một lời khai trái với manh mối bạn có, bấm <em>Đối chất</em> và đưa ra manh mối đó. Đưa sai mất 1 uy tín.</li>
-      <li><strong>📓 Sổ tay:</strong> chọn hai manh mối liên quan và bấm <em>Ghép suy luận</em> để rút ra kết luận mới.</li>
-      <li><strong>⚖️ Buộc tội:</strong> chỉ ra thủ phạm, thủ đoạn, động cơ và chứng cứ quyết định. Sai mất 2 uy tín.</li>
-      <li>Hết 5 uy tín là thua. <strong>💡 Gợi ý</strong> luôn sẵn sàng, nhưng sẽ hạ xếp hạng (S, A, B, C).</li>
-      <li><strong>🗺️ Sơ đồ:</strong> địa điểm đang xem được tô sáng, các số trên sơ đồ là vị trí thật của từng điểm cần xem xét.</li>
-      <li><strong>🗣️ Đọc to:</strong> bật để nghe đọc mọi nội dung. Nút 🔊 đọc riêng từng đoạn. Mọi âm thanh trong game đều có chữ hoặc hình báo kèm.</li>
+      <li><strong>Hiện trường:</strong> chọn địa điểm, bấm vào các điểm đáng ngờ để tìm vật chứng.</li>
+      <li><strong>Nhân chứng:</strong> nghe lời khai. Khi một lời khai trái với manh mối bạn có, bấm <em>Đối chất</em> và đưa ra manh mối đó. Đưa sai mất 1 uy tín.</li>
+      <li><strong>Sổ tay:</strong> chọn hai manh mối liên quan và bấm <em>Ghép suy luận</em> để rút ra kết luận mới.</li>
+      <li><strong>Buộc tội:</strong> chỉ ra thủ phạm, thủ đoạn, động cơ và chứng cứ quyết định. Sai mất 2 uy tín.</li>
+      <li>Hết 5 uy tín là thua. <strong>Gợi ý</strong> luôn sẵn sàng, nhưng sẽ hạ xếp hạng (S, A, B, C).</li>
+      <li><strong>Sơ đồ:</strong> địa điểm đang xem được tô sáng, các số trên sơ đồ là vị trí thật của từng điểm cần xem xét.</li>
+      <li><strong>Đọc to:</strong> bật để nghe đọc mọi nội dung. Nút ${icon("volume", 16)} đọc riêng từng đoạn. Mọi âm thanh trong game đều có chữ hoặc hình báo kèm.</li>
     </ol>
     <p class="muted">Phím tắt: <kbd>1</kbd>–<kbd>4</kbd> đổi khu vực, <kbd>H</kbd> gợi ý, <kbd>M</kbd> âm thanh, <kbd>V</kbd> bật/tắt đọc to, <kbd>R</kbd> đọc mục đang chọn hoặc đọc lại, <kbd>Esc</kbd> dừng đọc.</p>
-    <p class="muted">Chưa nghe được giọng tiếng Việt, hoặc muốn đổi giọng? Bấm <strong>🎙️ Giọng đọc</strong>.</p>
+    <p class="muted">Chưa nghe được giọng tiếng Việt, hoặc muốn đổi giọng? Bấm <strong>Giọng đọc</strong>.</p>
     <div class="buttons">
-      ${speechSupported() ? `<button type="button" class="button ghost" data-action="voice">🎙️ Giọng đọc</button>` : ""}
+      ${speechSupported() ? `<button type="button" class="button ghost" data-action="voice">${icon("mic", 16)} Giọng đọc</button>` : ""}
       <button type="button" class="button" data-action="close">Đã hiểu</button>
     </div>`);
 }
